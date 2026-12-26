@@ -2,7 +2,7 @@ name: Synthetic evaluation
 on:
   push:
     branches: [evaluation-holdout-ci, main]
-    paths: ['evaluate_models.py', 'test_evaluation.py', 'backend/preprocess.py', '.github/workflows/evaluate.yml']
+    paths: ["**.py", ".github/workflows/evaluate.yml", "requirements.txt"]
   pull_request:
     branches: [main]
 permissions:
@@ -20,9 +20,9 @@ jobs:
           python-version: '3.12'
       - name: Install evaluation dependencies
         run: >-
-          python -m pip install --only-binary=:all: pandas==2.2.3 numpy==2.2.6 scikit-learn==1.6.1 joblib==1.4.2 scipy==1.15.3 threadpoolctl==3.6.0
+          python -m pip install --only-binary=:all: pandas==2.2.3 numpy==2.2.6 scikit-learn==1.6.1 joblib==1.4.2 scipy==1.15.3 threadpoolctl==3.6.0 streamlit==1.51.0
       - name: Check data boundaries and application adapter
-        run: python -m unittest -v test_evaluation
+        run: python -m unittest -v test_evaluation test_explorer
       - name: Report synthetic fixture only
         run: |
           python evaluate_models.py > metrics.json
@@ -30,3 +30,26 @@ jobs:
           echo '```json' >> "$GITHUB_STEP_SUMMARY"
           cat metrics.json >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Capture desktop and mobile screens with fictional defaults
+        run: |
+          python -m pip install playwright
+          python -m playwright install chromium --only-shell
+          python -m streamlit run app.py --server.headless=true --server.address=127.0.0.1 --browser.gatherUsageStats=false &
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8501/_stcore/health
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              for width in (390, 1366):
+                  page = browser.new_page(viewport={'width': width, 'height': 900})
+                  page.goto('http://127.0.0.1:8501')
+                  page.get_by_text('Case preview', exact=True).first.wait_for()
+                  page.screenshot(path=f'preview-{width}.png')
+              browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: interface-previews
+          path: preview-*.png
+          retention-days: 7
