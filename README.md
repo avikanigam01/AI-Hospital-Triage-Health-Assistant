@@ -47,13 +47,17 @@ The seeded split reserves 20% of unique input groups. The encoder learns categor
 
 ## Verification and limits
 
-Six tests cover repeatability and row accounting, duplicate isolation, unseen categories, missing values, single-class rejection and the application's feature order with a mock encoder. The workflow does not start Streamlit or validate existing serialized models. A single split cannot measure variability. Identical-input grouping cannot ensure patient independence. Integer codes also introduce artificial ordering.
+Six tests cover repeatability and row accounting, duplicate isolation, unseen categories, missing values, single-class rejection and the application's feature order with a mock encoder. Five more [explorer tests](test_explorer.py) cover the prediction contract, invalid inputs, malformed model outputs, submission and reset, and safe failure. [Run 4](https://github.com/avikanigam01/AI-Hospital-Triage-Health-Assistant/actions/runs/51924559759) passed all 11 checks and captured 390px and 1366px previews in a seven-day artifact. The browser opens the initial page. Submission tests inject a test double. Neither path validates stored model files. A single split cannot measure variability. Identical-input grouping cannot ensure patient independence. Integer codes also introduce artificial ordering.
+
+## Try the interface
+
+In the benchmark environment install Streamlit 1.51.0, then run `python -m streamlit run app.py`. Use fictional values in the sidebar. The case preview works before model loading. Only run inference with independently verified trusted model files. A missing or incompatible model produces an error instead of a fallback label. The score is uncalibrated. The separate lookup rules are illustrative only.
 
 ## Roadmap
 
 - [x] Compare two models per target and report per-class recall.
-- [ ] Exercise the Streamlit form with synthetic inputs and isolated test doubles.
+- [x] Exercise the Streamlit form with synthetic inputs and isolated test doubles.
 - [ ] Document data provenance and permitted uses before any dataset evaluation.
 - [ ] Compare one-hot encoding across repeated grouped splits and report variation.
 
-The offline evaluation, tests, workflow and this documentation were prepared with Codex for review. The existing application and its training path are unchanged.
+The offline evaluation, tests, workflow and this documentation were prepared with Codex for review. The Codex-assisted interface changes preserve the original training path.
